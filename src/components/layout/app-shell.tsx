@@ -1,21 +1,15 @@
-import { Bell, ChevronDown, HelpCircle } from "lucide-react";
+import { Bell, HelpCircle } from "lucide-react";
 import Link from "next/link";
+import { OrganizationGate, OrganizationSwitcher } from "@/features/organizations/organization-context";
 import { AppNavigation } from "./app-navigation";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border bg-surface lg:fixed lg:inset-y-0 lg:flex lg:w-[var(--sidebar-width)] lg:flex-col">
+      <aside data-testid="desktop-sidebar" className="hidden border-r border-border bg-surface lg:fixed lg:inset-y-0 lg:flex lg:w-[var(--sidebar-width)] lg:flex-col">
         <Brand />
         <div className="px-3 pb-3">
-          <button className="flex w-full items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5 text-left shadow-[var(--shadow-sm)] transition hover:border-[var(--border-strong)] hover:bg-surface-subtle">
-            <span className="grid size-8 place-items-center rounded-md bg-accent-soft text-xs font-semibold text-accent">SM</span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">Museum workspace</span>
-              <span className="block truncate text-xs text-muted">Organization</span>
-            </span>
-            <ChevronDown aria-hidden="true" className="size-4 text-muted" />
-          </button>
+          <OrganizationSwitcher />
         </div>
         <AppNavigation />
         <div className="mt-auto border-t border-border p-3">
@@ -37,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Bell aria-hidden="true" className="size-4" /><span className="absolute right-2 top-2 size-1.5 rounded-full bg-accent" />
           </button>
         </header>
-        <main className="mx-auto w-full max-w-[100rem] px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-[100rem] px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-10"><OrganizationGate>{children}</OrganizationGate></main>
         <div className="lg:hidden"><AppNavigation mobile /></div>
       </div>
     </div>

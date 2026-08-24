@@ -1,3 +1,2 @@
-import { FolderKanban } from "lucide-react";
-import { ResourceFoundation } from "@/components/feedback/resource-foundation";
-export default function ProjectsPage() { return <ResourceFoundation title="Projects" singular="project" description="Organize related museum artifacts into shared collections." icon={FolderKanban} />; }
+import { ProjectList } from "@/features/projects/project-list";
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ search?: string; page?: string }> }) { const params = await searchParams; const parsedPage = Number(params.page ?? "1"); return <ProjectList search={params.search ?? ""} page={Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1} />; }

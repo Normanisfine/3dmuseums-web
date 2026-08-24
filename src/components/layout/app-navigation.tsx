@@ -19,7 +19,7 @@ export function AppNavigation({ mobile = false }: { mobile?: boolean }) {
   const items = mobile ? navigation.slice(0, 5) : navigation;
 
   return (
-    <nav aria-label="Primary navigation" className={mobile ? "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur" : "flex-1 overflow-y-auto px-3 py-2"}>
+    <nav aria-label="Primary navigation" data-testid={mobile ? "mobile-navigation" : "desktop-navigation"} className={mobile ? "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur" : "flex-1 overflow-y-auto px-3 py-2"}>
       {!mobile && <p className="px-3 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted">Workspace</p>}
       <ul className={mobile ? "grid grid-cols-5" : "space-y-1"}>
         {items.map((item) => <NavItem key={item.href} {...item} active={pathname === item.href || pathname.startsWith(`${item.href}/`)} mobile={mobile} />)}

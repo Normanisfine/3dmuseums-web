@@ -1,3 +1,2 @@
-import { Archive } from "lucide-react";
-import { ResourceFoundation } from "@/components/feedback/resource-foundation";
-export default function ArtifactsPage() { return <ResourceFoundation title="Artifacts" singular="artifact" description="Manage cultural objects and the metadata associated with each capture." icon={Archive} />; }
+import { ArtifactList } from "@/features/artifacts/artifact-list";
+export default async function ArtifactsPage({ searchParams }: { searchParams: Promise<{ search?: string; page?: string; project?: string }> }) { const params = await searchParams; const parsedPage = Number(params.page ?? "1"); return <ArtifactList search={params.search ?? ""} page={Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1} project={params.project ?? ""} />; }

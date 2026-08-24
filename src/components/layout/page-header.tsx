@@ -13,9 +13,9 @@ export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: 
   );
 }
 
-export function PrimaryAction({ children, icon: Icon, disabled = false }: { children: React.ReactNode; icon?: LucideIcon; disabled?: boolean }) {
+export function PrimaryAction({ children, icon: Icon, disabled = false, onClick }: { children: React.ReactNode; icon?: LucideIcon; disabled?: boolean; onClick?: () => void }) {
   return (
-    <button disabled={disabled} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#1c2825] px-4 text-sm font-medium text-white shadow-[var(--shadow-sm)] transition hover:bg-[#2d3b37] disabled:cursor-not-allowed disabled:opacity-45">
+    <button disabled={disabled} onClick={onClick} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#1c2825] px-4 text-sm font-medium text-white shadow-[var(--shadow-sm)] transition hover:bg-[#2d3b37] disabled:cursor-not-allowed disabled:opacity-45">
       {Icon && <Icon aria-hidden="true" className="size-4" />}{children}
     </button>
   );
