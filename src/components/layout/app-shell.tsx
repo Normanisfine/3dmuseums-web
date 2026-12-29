@@ -26,8 +26,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0 lg:col-start-2">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur lg:px-8">
           <div className="lg:hidden"><Brand compact /></div>
-          <div className="hidden min-w-0 sm:block"><p className="truncate text-sm font-medium">Museum workspace</p><p className="text-xs text-muted">Collection operations</p></div>
-          <button aria-label="Notifications" className="relative grid size-9 place-items-center rounded-lg border border-border bg-surface text-muted transition hover:bg-surface-subtle hover:text-foreground">
+          <div className="mx-2 min-w-0 max-w-64 flex-1 lg:hidden"><OrganizationSwitcher /></div>
+          <div className="hidden min-w-0 lg:block"><p className="truncate text-sm font-medium">Museum workspace</p><p className="text-xs text-muted">Collection operations</p></div>
+          <button aria-label="Notifications" className="relative grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-surface text-muted transition hover:bg-surface-subtle hover:text-foreground">
             <Bell aria-hidden="true" className="size-4" /><span className="absolute right-2 top-2 size-1.5 rounded-full bg-accent" />
           </button>
         </header>
@@ -40,9 +41,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/dashboard" className={`flex items-center gap-2.5 ${compact ? "" : "h-20 px-5"}`}>
+    <Link aria-label="SeeMuseums" href="/dashboard" className={`flex items-center gap-2.5 ${compact ? "" : "h-20 px-5"}`}>
       <span className="grid size-8 place-items-center rounded-lg bg-[#1c2825] text-sm font-bold tracking-tight text-white">S</span>
-      <span className="text-[0.95rem] font-semibold tracking-[-0.02em]">SeeMuseums</span>
+      <span className={`text-[0.95rem] font-semibold tracking-[-0.02em] ${compact ? "hidden sm:block" : ""}`}>SeeMuseums</span>
     </Link>
   );
 }

@@ -1,2 +1,16 @@
 import { ArtifactList } from "@/features/artifacts/artifact-list";
-export default async function ArtifactsPage({ searchParams }: { searchParams: Promise<{ search?: string; page?: string; project?: string }> }) { const params = await searchParams; const parsedPage = Number(params.page ?? "1"); return <ArtifactList search={params.search ?? ""} page={Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1} project={params.project ?? ""} />; }
+import { parseFilters } from "@/lib/collection";
+
+export default async function ArtifactsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  return (
+    <ArtifactList
+      {...parseFilters(params)}
+      project={typeof params.project === "string" ? params.project : ""}
+    />
+  );
+}

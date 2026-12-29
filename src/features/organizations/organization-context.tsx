@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, RefreshCw } from "lucide-react";
-import { createContext, useContext, useMemo, useState } from "react";
+import { Fragment, createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { apiClient } from "@/api/client";
@@ -22,13 +22,30 @@ async function listOrganizations() {
   return data;
 }
 
+const organizationKey = "seemuseums.organization.v1";
+
 export function OrganizationProvider({ children }: { children: React.ReactNode }) {
-  const [activeId, setActiveId] = useState("");
+  const [activeId, setActiveId] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return sessionStorage.getItem(organizationKey) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const selectOrganization = useCallback((id: string) => {
+    setActiveId(id);
+    try {
+      sessionStorage.setItem(organizationKey, id);
+    } catch {
+      // Private browsing can restrict storage. The in-memory selection still works.
+    }
+  }, []);
   const organizationsQuery = useQuery({ queryKey: queryKeys.organizations, queryFn: listOrganizations });
   const organizations = useMemo(() => organizationsQuery.data?.results ?? [], [organizationsQuery.data]);
 
   const selectedId = organizations.some((organization) => organization.id === activeId) ? activeId : organizations[0]?.id;
-  const value = useMemo(() => ({ organizations, activeOrganization: organizations.find((organization) => organization.id === selectedId) ?? null, setActiveOrganizationId: setActiveId, isPending: organizationsQuery.isPending }), [organizations, organizationsQuery.isPending, selectedId]);
+  const value = useMemo(() => ({ organizations, activeOrganization: organizations.find((organization) => organization.id === selectedId) ?? null, setActiveOrganizationId: selectOrganization, isPending: organizationsQuery.isPending }), [organizations, organizationsQuery.isPending, selectedId, selectOrganization]);
   return <OrganizationContext.Provider value={value}>{children}</OrganizationContext.Provider>;
 }
 
@@ -41,9 +58,9 @@ export function useOrganization() {
 export function OrganizationSwitcher() {
   const { organizations, activeOrganization, setActiveOrganizationId, isPending } = useOrganization();
   return (
-    <label className="block rounded-lg border border-border bg-surface px-3 py-2 shadow-[var(--shadow-sm)]">
-      <span className="block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">Organization</span>
-      <select aria-label="Active organization" disabled={isPending || !organizations.length} value={activeOrganization?.id ?? ""} onChange={(event) => setActiveOrganizationId(event.target.value)} className="mt-0.5 w-full bg-transparent text-sm font-medium outline-none disabled:text-muted">
+    <label className="block rounded-lg border border-border bg-surface px-2 lg:px-3 py-2 shadow-[var(--shadow-sm)]">
+      <span className="hidden lg:block text-[0.65rem] font-semibold uppercase tracking-wider text-muted">Organization</span>
+      <select aria-label="Active organization" disabled={isPending || !organizations.length} value={activeOrganization?.id ?? ""} onChange={(event) => setActiveOrganizationId(event.target.value)} className="lg:mt-0.5 w-full truncate bg-transparent text-sm font-medium disabled:text-muted">
         {!organizations.length && <option value="">No organization</option>}
         {organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
       </select>
@@ -57,7 +74,7 @@ export function OrganizationGate({ children }: { children: React.ReactNode }) {
   if (organizationsQuery.isPending) return <RouteSkeleton />;
   if (organizationsQuery.isError) return <div className="grid min-h-96 place-items-center text-center"><div><RefreshCw className="mx-auto size-6 text-muted" /><h1 className="mt-4 font-semibold">Workspace unavailable</h1><p className="mt-2 text-sm text-muted">{organizationsQuery.error.message}</p><button onClick={() => organizationsQuery.refetch()} className="mt-5 rounded-lg bg-[#1c2825] px-4 py-2 text-sm font-medium text-white">Try again</button></div></div>;
   if (!activeOrganization) return <CreateOrganization />;
-  return children;
+  return <Fragment key={activeOrganization.id}>{children}</Fragment>;
 }
 
 const organizationSchema = z.object({ name: z.string().trim().min(2, "Enter at least 2 characters.").max(255) });
